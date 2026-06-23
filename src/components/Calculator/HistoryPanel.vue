@@ -50,14 +50,51 @@ defineEmits(['select', 'clear', 'close'])
   top: 0;
   width: 280px;
   height: 100%;
-  background-color: #202020;
-  border-radius: 12px;
-  border: 1px solid #383838;
+  background-color: #1f1f1f;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  z-index: 20;
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    0 8px 32px rgba(0, 0, 0, 0.3);
+  /* 滑入动画 */
+  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 历史记录项入场动画 */
+.history-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #2d2d2d;
+  cursor: pointer;
+  animation: fadeInUp 0.2s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 其余样式保持不变 */
 .history-header {
   display: flex;
   align-items: center;
@@ -66,6 +103,7 @@ defineEmits(['select', 'clear', 'close'])
   border-bottom: 1px solid #383838;
   color: #ffffff;
   font-size: 14px;
+  flex-shrink: 0;
 }
 
 .close-btn {
@@ -74,10 +112,18 @@ defineEmits(['select', 'clear', 'close'])
   color: #9e9e9e;
   cursor: pointer;
   font-size: 14px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.15s;
 }
 
 .close-btn:hover {
   color: #ffffff;
+  background-color: #383838;
 }
 
 .history-list {
@@ -88,10 +134,21 @@ defineEmits(['select', 'clear', 'close'])
   margin: 0;
 }
 
-.history-item {
-  padding: 12px 16px;
-  border-bottom: 1px solid #2d2d2d;
-  cursor: pointer;
+.history-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.history-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+  background: #3b3b3b;
+  border-radius: 2px;
+}
+
+.history-list::-webkit-scrollbar-thumb:hover {
+  background: #4b4b4b;
 }
 
 .history-item:hover {
@@ -116,8 +173,8 @@ defineEmits(['select', 'clear', 'close'])
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #9e9e9e;
-  font-size: 14px;
+  color: #7a7a7a;
+  font-size: 13px;
 }
 
 .clear-history-btn {
@@ -129,10 +186,36 @@ defineEmits(['select', 'clear', 'close'])
   color: #9e9e9e;
   font-size: 13px;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
 }
 
 .clear-history-btn:hover {
   color: #ffffff;
   border-color: #555;
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+@media (max-width: 600px) {
+  .history-panel {
+    right: 0;
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    height: 80%;
+    top: auto;
+    bottom: 0;
+    animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 </style>

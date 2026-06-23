@@ -16,9 +16,7 @@ import Calculator from './components/Calculator/Calculator.vue'
 }
 
 body {
-  /* Win11 桌面背景色 */
   background-color: #1a1a1a;
-  /* 模拟 Win11 默认壁纸的暗色渐变 */
   background-image: 
     radial-gradient(ellipse at 50% 0%, rgba(0, 120, 212, 0.15) 0%, transparent 60%),
     radial-gradient(ellipse at 80% 100%, rgba(0, 100, 180, 0.08) 0%, transparent 50%);
@@ -32,13 +30,40 @@ body {
 }
 
 #app {
-  /* 计算器容器居中 */
+  /* 窗口入场动画 */
+  animation: windowIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes windowIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 @media (max-width: 400px) {
   body {
     background-color: #1f1f1f;
     background-image: none;
+  }
+  
+  #app {
+    animation: mobileSlideUp 0.25s ease-out;
+  }
+  
+  @keyframes mobileSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 </style>
