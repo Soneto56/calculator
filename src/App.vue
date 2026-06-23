@@ -6,6 +6,9 @@
 
 <script setup>
 // 后续引入计算器组件
+  <div id="app">
+    <Calculator />
+  </div>
 </script>
 
 <style>
