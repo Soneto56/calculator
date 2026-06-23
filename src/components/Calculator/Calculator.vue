@@ -34,7 +34,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref ,onMounted,onUnmounted } from 'vue'
 import TitleBar from './TitleBar.vue'
 import Display from './Display.vue'
 import ButtonGrid from './ButtonGrid.vue'
@@ -250,6 +250,78 @@ function updateExpression() {
     expression.value = ''
   }
 }
+// 键盘事件处理
+function handleKeydown(e) {
+  // 数字键
+  if (e.key >= '0' && e.key <= '9') {
+    e.preventDefault()
+    appendNumber(e.key)
+    return
+  }
+  
+  // 小数点
+  if (e.key === '.') {
+    e.preventDefault()
+    appendNumber('.')
+    return
+  }
+  
+  // 运算符
+  const operatorMap = {
+    '+': '+',
+    '-': '-',
+    '*': '×',
+    '/': '÷',
+  }
+  if (operatorMap[e.key]) {
+    e.preventDefault()
+    setOperator(operatorMap[e.key])
+    return
+  }
+  
+  // 等号
+  if (e.key === 'Enter' || e.key === '=') {
+    e.preventDefault()
+    calculate()
+    return
+  }
+  
+  // 退格
+  if (e.key === 'Backspace') {
+    e.preventDefault()
+    backspace()
+    return
+  }
+  
+  // Escape 清除
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    clearAll()
+    return
+  }
+  
+  // 百分比
+  if (e.key === '%') {
+    e.preventDefault()
+    percentage()
+    return
+  }
+  
+  // Ctrl+M = MS 存储
+  if (e.ctrlKey && e.key === 'm') {
+    e.preventDefault()
+    memoryStore()
+    return
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+})
 </script>
 
 <style scoped>
@@ -265,4 +337,6 @@ function updateExpression() {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   position: relative;
 }
+
+
 </style>
