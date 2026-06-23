@@ -1,5 +1,94 @@
-# Vue 3 + Vite
+# Win11 计算器
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+基于 Vue 3 + Vite 构建的 Windows 11 风格计算器，还原 Win11 计算器（版本 11.2508.4.0）标准模式界面与交互。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## ✨ 功能特性
+
+### 基础运算
+- ➕➖✖️➗ 四则运算
+- 🔢 数字输入（最大16位）
+- 🔲 小数运算
+- 🔄 连续运算
+- ↩️ 连续按等号重复运算
+
+### 功能按钮
+- `%` 百分比转换
+- `CE` 清除当前输入
+- `C` 全部清除
+- `⌫` 退格删除
+- `±` 正负号切换
+
+### 科学运算
+- `¹/x` 倒数
+- `x²` 平方
+- `²√x` 平方根
+
+### 内存功能
+- `MC` 清除内存
+- `MR` 读取内存
+- `M+` 加到内存
+- `M-` 从内存减去
+- `MS` 存储到内存
+
+### 历史记录
+- 📝 自动保存计算历史
+- 💾 localStorage 持久化存储
+- 👆 点击历史记录回填结果
+- 🗑️ 一键清除历史
+
+### 键盘支持
+| 按键 | 功能 |
+|------|------|
+| `0-9` | 输入数字 |
+| `.` | 小数点 |
+| `+` `-` `*` `/` | 运算符 |
+| `Enter` `=` | 计算 |
+| `Backspace` | 退格 |
+| `Escape` | 全部清除 |
+| `%` | 百分比 |
+| `Ctrl+M` | 存储到内存 |
+| `Ctrl+H` | 切换历史面板 |
+
+## 🎨 视觉特性
+
+- 🪟 Win11 圆角窗口设计
+- 🌑 深色主题配色
+- 🎯 Mica 材质模拟
+- ✨ 按钮点击缩放反馈
+- 🌊 涟漪扩散动画
+- 📱 响应式移动端适配
+- 🔤 Segoe UI Variable 字体
+
+## 🛠️ 技术栈
+
+- **框架**: Vue 3 (Composition API)
+- **构建工具**: Vite
+- **语言**: JavaScript
+- **存储**: localStorage
+- **字体**: system-ui / Segoe UI Variable
+
+## 🚀 快速开始
+
+### 环境要求
+
+- Node.js >= 16.x
+- npm >= 7.x
+
+### 安装运行
+
+```bash
+# 克隆项目
+git clone <your-repo-url>
+cd win11-calculator
+
+# 安装依赖
+npm install
+
+# 启动开发服务器
+npm run dev
+
+# 构建生产版本
+npm run build
+
+# 预览生产版本
+npm run preview
