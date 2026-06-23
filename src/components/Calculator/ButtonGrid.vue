@@ -77,101 +77,115 @@ defineEmits([
 <style scoped>
 .button-grid {
   flex: 1;
-  padding: 2px;
+  padding: 4px;
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .memory-row {
   display: flex;
   gap: 2px;
-  margin-bottom: 2px;
 }
 
 .btn-memory {
   flex: 1;
-  height: 36px;
+  height: 32px;
   background-color: #1f1f1f;
   border: none;
   border-radius: 4px;
-  color: #ffffff;
-  font-size: 13px;
+  color: #9e9e9e;
+  font-size: 12px;
+  font-weight: 400;
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: all 0.1s ease;
+  user-select: none;
 }
 
 .btn-memory:hover {
-  background-color: #2d2d2d;
+  background-color: #2a2a2a;
+  color: #ffffff;
 }
 
 .btn-memory:active {
-  background-color: #252525;
+  background-color: #333333;
+  transform: scale(0.95);
 }
 
 .button-row {
   display: flex;
   gap: 2px;
-  margin-bottom: 2px;
 }
 
 .btn-function {
   flex: 1;
-  height: 44px;
+  height: 46px;
   background-color: #2d2d2d;
   border: none;
   border-radius: 4px;
   color: #ffffff;
-  font-size: 16px;
+  font-size: 14px;
+  font-weight: 400;
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: all 0.1s ease;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
 }
 
 .btn-function:hover {
-  background-color: #3d3d3d;
+  background-color: #3a3a3a;
 }
 
 .btn-function:active {
-  background-color: #252525;
+  background-color: #404040;
+  transform: scale(0.95);
 }
 
 .btn-operator {
   flex: 1;
-  height: 44px;
+  height: 46px;
   background-color: #323232;
   border: none;
   border-radius: 4px;
   color: #ffffff;
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 300;
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: all 0.1s ease;
+  user-select: none;
 }
 
 .btn-operator:hover {
-  background-color: #424242;
+  background-color: #3f3f3f;
 }
 
 .btn-operator:active {
-  background-color: #282828;
+  background-color: #454545;
+  transform: scale(0.95);
 }
 
 .btn-number {
   flex: 1;
-  height: 44px;
+  height: 46px;
   background-color: #3b3b3b;
   border: none;
   border-radius: 4px;
   color: #ffffff;
   font-size: 18px;
+  font-weight: 400;
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: all 0.1s ease;
+  user-select: none;
 }
 
 .btn-number:hover {
-  background-color: #4b4b4b;
+  background-color: #484848;
 }
 
 .btn-number:active {
-  background-color: #2b2b2b;
+  background-color: #505050;
+  transform: scale(0.95);
 }
 
 .btn-zero {
@@ -180,22 +194,79 @@ defineEmits([
 
 .btn-equals {
   flex: 1;
-  height: 44px;
+  height: 46px;
   background-color: #4cc2ff;
   border: none;
   border-radius: 4px;
   color: #1a1a1a;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: all 0.1s ease;
+  user-select: none;
 }
 
 .btn-equals:hover {
-  background-color: #6cd4ff;
+  background-color: #70d0ff;
 }
 
 .btn-equals:active {
   background-color: #3ab0ee;
+  transform: scale(0.95);
+}
+
+/* 按钮涟漪效果 */
+.btn-number::after,
+.btn-function::after,
+.btn-operator::after,
+.btn-equals::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.btn-number:active::after,
+.btn-function:active::after,
+.btn-operator:active::after,
+.btn-equals:active::after {
+  width: 200px;
+  height: 200px;
+}
+
+@media (max-width: 400px) {
+  .btn-memory {
+    height: 28px;
+    font-size: 11px;
+  }
+  
+  .btn-function,
+  .btn-operator,
+  .btn-number,
+  .btn-equals {
+    height: 42px;
+  }
+  
+  .btn-function {
+    font-size: 13px;
+  }
+  
+  .btn-operator {
+    font-size: 18px;
+  }
+  
+  .btn-number {
+    font-size: 16px;
+  }
+  
+  .btn-equals {
+    font-size: 20px;
+  }
 }
 </style>
