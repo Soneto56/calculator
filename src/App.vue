@@ -1,14 +1,11 @@
 <template>
   <div id="app">
-    <!-- 计算器将在这里 -->
+    <Calculator />
   </div>
 </template>
 
 <script setup>
-// 后续引入计算器组件
-  <div id="app">
-    <Calculator />
-  </div>
+import Calculator from './components/Calculator/Calculator.vue'
 </script>
 
 <style>
