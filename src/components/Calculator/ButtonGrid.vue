@@ -2,58 +2,76 @@
   <div class="button-grid">
     <!-- 内存按钮行 -->
     <div class="memory-row">
-      <button class="btn-memory">MC</button>
-      <button class="btn-memory">MR</button>
-      <button class="btn-memory">M+</button>
-      <button class="btn-memory">M-</button>
-      <button class="btn-memory">MS</button>
+      <button class="btn-memory" @click="$emit('memory-clear')">MC</button>
+      <button class="btn-memory" @click="$emit('memory-recall')">MR</button>
+      <button class="btn-memory" @click="$emit('memory-add')">M+</button>
+      <button class="btn-memory" @click="$emit('memory-subtract')">M-</button>
+      <button class="btn-memory" @click="$emit('memory-store')">MS</button>
     </div>
     <!-- 第一行：功能按钮 -->
     <div class="button-row">
-      <button class="btn-function">%</button>
-      <button class="btn-function">CE</button>
-      <button class="btn-function">C</button>
-      <button class="btn-function">⌫</button>
+      <button class="btn-function" @click="$emit('percentage')">%</button>
+      <button class="btn-function" @click="$emit('clear-entry')">CE</button>
+      <button class="btn-function" @click="$emit('clear')">C</button>
+      <button class="btn-function" @click="$emit('backspace')">⌫</button>
     </div>
     <!-- 第二行：科学运算 + 除号 -->
     <div class="button-row">
-      <button class="btn-function">¹/x</button>
-      <button class="btn-function">x²</button>
-      <button class="btn-function">²√x</button>
-      <button class="btn-operator">÷</button>
+      <button class="btn-function" @click="$emit('reciprocal')">¹/x</button>
+      <button class="btn-function" @click="$emit('square')">x²</button>
+      <button class="btn-function" @click="$emit('square-root')">²√x</button>
+      <button class="btn-operator" @click="$emit('operator', '÷')">÷</button>
     </div>
-    <!-- 第三行：7 8 9 × -->
+    <!-- 第三行 -->
     <div class="button-row">
-      <button class="btn-number">7</button>
-      <button class="btn-number">8</button>
-      <button class="btn-number">9</button>
-      <button class="btn-operator">×</button>
+      <button class="btn-number" @click="$emit('number', '7')">7</button>
+      <button class="btn-number" @click="$emit('number', '8')">8</button>
+      <button class="btn-number" @click="$emit('number', '9')">9</button>
+      <button class="btn-operator" @click="$emit('operator', '×')">×</button>
     </div>
-    <!-- 第四行：4 5 6 - -->
+    <!-- 第四行 -->
     <div class="button-row">
-      <button class="btn-number">4</button>
-      <button class="btn-number">5</button>
-      <button class="btn-number">6</button>
-      <button class="btn-operator">-</button>
+      <button class="btn-number" @click="$emit('number', '4')">4</button>
+      <button class="btn-number" @click="$emit('number', '5')">5</button>
+      <button class="btn-number" @click="$emit('number', '6')">6</button>
+      <button class="btn-operator" @click="$emit('operator', '-')">-</button>
     </div>
-    <!-- 第五行：1 2 3 + -->
+    <!-- 第五行 -->
     <div class="button-row">
-      <button class="btn-number">1</button>
-      <button class="btn-number">2</button>
-      <button class="btn-number">3</button>
-      <button class="btn-operator">+</button>
+      <button class="btn-number" @click="$emit('number', '1')">1</button>
+      <button class="btn-number" @click="$emit('number', '2')">2</button>
+      <button class="btn-number" @click="$emit('number', '3')">3</button>
+      <button class="btn-operator" @click="$emit('operator', '+')">+</button>
     </div>
-    <!-- 第六行：± 0 . = -->
+    <!-- 第六行 -->
     <div class="button-row">
-      <button class="btn-function">±</button>
-      <button class="btn-number btn-zero">0</button>
-      <button class="btn-number">.</button>
-      <button class="btn-equals">=</button>
+      <button class="btn-function" @click="$emit('toggle-sign')">±</button>
+      <button class="btn-number btn-zero" @click="$emit('number', '0')">0</button>
+      <button class="btn-number" @click="$emit('number', '.')">.</button>
+      <button class="btn-equals" @click="$emit('calculate')">=</button>
     </div>
   </div>
 </template>
 
 <script setup>
+defineEmits([
+  'number',
+  'operator',
+  'calculate',
+  'clear',
+  'clear-entry',
+  'backspace',
+  'percentage',
+  'toggle-sign',
+  'reciprocal',
+  'square',
+  'square-root',
+  'memory-store',
+  'memory-recall',
+  'memory-add',
+  'memory-subtract',
+  'memory-clear'
+])
 </script>
 
 <style scoped>
