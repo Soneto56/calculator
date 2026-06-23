@@ -1,6 +1,6 @@
 <template>
   <div class="calculator">
-    <TitleBar />
+    <TitleBar @menu-click="toggleHistory" />
     <Display 
       :expression="expression" 
       :result="currentInput" 
@@ -34,7 +34,7 @@
 </template>
 
 <script setup>
-import { ref ,onMounted,onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import TitleBar from './TitleBar.vue'
 import Display from './Display.vue'
 import ButtonGrid from './ButtonGrid.vue'
@@ -47,11 +47,25 @@ const operator = ref(null)
 const expression = ref('')
 const shouldResetInput = ref(false)
 
-// 内存和历史
+// 内存
 const memory = ref(0)
 const hasMemory = ref(false)
-const history = ref([])
+
+// 历史记录 - 从 localStorage 读取
+const STORAGE_KEY = 'win11-calc-history'
+const savedHistory = localStorage.getItem(STORAGE_KEY)
+const history = ref(savedHistory ? JSON.parse(savedHistory) : [])
 const showHistory = ref(false)
+
+// 监听历史记录变化，自动保存
+watch(history, (newVal) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal))
+}, { deep: true })
+
+// 切换历史面板
+function toggleHistory() {
+  showHistory.value = !showHistory.value
+}
 
 // 数字输入
 function appendNumber(num) {
@@ -114,7 +128,7 @@ function calculate() {
       expression: expressionStr,
       result: currentInput.value
     })
-    if (history.value.length > 100) {
+    if (history.value.length > 50) {
       history.value.pop()
     }
   }
@@ -241,6 +255,7 @@ function selectHistory(item) {
 
 function clearHistory() {
   history.value = []
+  localStorage.removeItem(STORAGE_KEY)
 }
 
 function updateExpression() {
@@ -304,6 +319,13 @@ function handleKeydown(e) {
   if (e.key === '%') {
     e.preventDefault()
     percentage()
+    return
+  }
+  
+  // Ctrl+H 切换历史面板
+  if (e.ctrlKey && e.key === 'h') {
+    e.preventDefault()
+    toggleHistory()
     return
   }
   

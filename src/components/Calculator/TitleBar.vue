@@ -1,6 +1,6 @@
 <template>
   <div class="title-bar">
-    <button class="menu-btn" title="菜单">
+    <button class="menu-btn" title="历史记录" @click="$emit('menu-click')">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
         <rect y="2" width="16" height="1.5" rx="0.75" fill="currentColor"/>
         <rect y="7" width="16" height="1.5" rx="0.75" fill="currentColor"/>
@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-// 后续添加菜单展开逻辑
+defineEmits(['menu-click'])
 </script>
 
 <style scoped>
