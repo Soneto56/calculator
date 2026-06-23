@@ -46,12 +46,13 @@ const previousInput = ref('')
 const operator = ref(null)
 const expression = ref('')
 const shouldResetInput = ref(false)
+const lastResult = ref(null)  // 用于连续按等号
+const lastOperator = ref(null) // 用于连续按等号
+const lastInput = ref('')     // 用于连续按等号
 
-// 内存
+// 内存和历史
 const memory = ref(0)
 const hasMemory = ref(false)
-
-// 历史记录 - 从 localStorage 读取
 const STORAGE_KEY = 'win11-calc-history'
 const savedHistory = localStorage.getItem(STORAGE_KEY)
 const history = ref(savedHistory ? JSON.parse(savedHistory) : [])
@@ -62,43 +63,85 @@ watch(history, (newVal) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal))
 }, { deep: true })
 
-// 切换历史面板
-function toggleHistory() {
-  showHistory.value = !showHistory.value
-}
-
 // 数字输入
 function appendNumber(num) {
+  // 如果刚完成计算，开始新输入
   if (shouldResetInput.value) {
     currentInput.value = ''
     shouldResetInput.value = false
   }
+  
+  // 处理开头多个 0
+  if (num === '0' && currentInput.value === '0') return
+  
+  // 替换初始 0（非小数点情况）
   if (currentInput.value === '0' && num !== '.') {
     currentInput.value = num
-  } else if (currentInput.value.length < 16) {
-    if (num === '.' && currentInput.value.includes('.')) return
-    currentInput.value += num
+    return
   }
+  
+  // 长度限制 16 位
+  if (currentInput.value.length >= 16) return
+  
+  // 小数点防重复
+  if (num === '.' && currentInput.value.includes('.')) return
+  
+  // 小数点前自动补 0
+  if (num === '.' && currentInput.value === '') {
+    currentInput.value = '0.'
+    return
+  }
+  
+  currentInput.value += num
   updateExpression()
 }
 
 // 运算符
 function setOperator(op) {
-  if (operator.value && !shouldResetInput.value) {
+  // 如果已有运算符且未开始新输入，先计算
+  if (operator.value && previousInput.value && !shouldResetInput.value) {
     calculate()
   }
+  
+  // 如果当前输入是"未定义"或"无效输入"，重置为0
+  if (currentInput.value === '未定义' || currentInput.value === '无效输入') {
+    currentInput.value = '0'
+  }
+  
+  // 允许切换运算符（用户输入了运算符但还没输入第二个数）
+  if (shouldResetInput.value && operator.value) {
+    operator.value = op
+    updateExpression()
+    return
+  }
+  
   previousInput.value = currentInput.value
   operator.value = op
   shouldResetInput.value = true
+  lastInput.value = currentInput.value
   updateExpression()
 }
 
 // 计算
 function calculate() {
-  if (!operator.value || !previousInput.value) return
+  // 如果没有运算符或上一个值，不执行
+  if (!operator.value) return
   
-  const prev = parseFloat(previousInput.value)
-  const curr = parseFloat(currentInput.value)
+  // 连续按等号：使用上次的运算符和输入
+  let prev, curr
+  if (shouldResetInput.value && lastResult.value !== null) {
+    prev = parseFloat(currentInput.value)
+    curr = parseFloat(lastInput.value)
+    operator.value = lastOperator.value
+  } else {
+    prev = parseFloat(previousInput.value)
+    curr = parseFloat(currentInput.value)
+    lastOperator.value = operator.value
+    lastInput.value = currentInput.value
+  }
+  
+  if (isNaN(prev) || isNaN(curr)) return
+  
   let result
 
   switch (operator.value) {
@@ -112,38 +155,71 @@ function calculate() {
       result = prev * curr
       break
     case '÷':
-      result = curr === 0 ? NaN : prev / curr
+      if (curr === 0) {
+        currentInput.value = '未定义'
+        previousInput.value = ''
+        operator.value = null
+        expression.value = ''
+        shouldResetInput.value = true
+        lastResult.value = null
+        return
+      }
+      result = prev / curr
       break
     default:
       return
   }
 
-  const expressionStr = `${previousInput.value} ${operator.value} ${currentInput.value} =`
+  const expressionStr = `${previousInput.value || prev} ${operator.value} ${shouldResetInput.value ? lastInput.value : curr} =`
   
-  if (isNaN(result) || !isFinite(result)) {
-    currentInput.value = '未定义'
+  // 处理无穷大和 NaN
+  if (!isFinite(result) || isNaN(result)) {
+    currentInput.value = '溢出'
   } else {
     currentInput.value = formatResult(result)
-    history.value.unshift({
-      expression: expressionStr,
-      result: currentInput.value
-    })
-    if (history.value.length > 50) {
-      history.value.pop()
-    }
+  }
+  
+  // 保存历史
+  history.value.unshift({
+    expression: expressionStr,
+    result: currentInput.value
+  })
+  if (history.value.length > 50) {
+    history.value.pop()
   }
 
   previousInput.value = ''
   operator.value = null
   expression.value = ''
   shouldResetInput.value = true
+  lastResult.value = parseFloat(currentInput.value)
 }
 
 function formatResult(num) {
+  // 处理浮点数精度
   const str = num.toString()
-  if (str.length > 15) {
+  
+  // 如果是科学计数法，直接返回
+  if (str.includes('e')) {
+    if (str.length > 15) {
+      return num.toPrecision(10)
+    }
+    return str
+  }
+  
+  // 超过15位截断
+  if (str.replace('-', '').length > 15) {
     return num.toPrecision(12)
   }
+  
+  // 浮点数保留合理位数
+  if (str.includes('.')) {
+    const decimal = str.split('.')[1]
+    if (decimal.length > 10) {
+      return num.toFixed(10).replace(/0+$/, '').replace(/\.$/, '')
+    }
+  }
+  
   return str
 }
 
@@ -154,10 +230,13 @@ function clearAll() {
   operator.value = null
   expression.value = ''
   shouldResetInput.value = false
+  lastResult.value = null
+  lastOperator.value = null
+  lastInput.value = ''
 }
 
 function clearEntry() {
-  if (currentInput.value === '0') {
+  if (currentInput.value === '0' || shouldResetInput.value) {
     clearAll()
   } else {
     currentInput.value = '0'
@@ -165,9 +244,16 @@ function clearEntry() {
 }
 
 function backspace() {
-  if (shouldResetInput.value) return
+  if (shouldResetInput.value) {
+    clearAll()
+    return
+  }
   if (currentInput.value.length > 1) {
     currentInput.value = currentInput.value.slice(0, -1)
+    // 如果删到只剩负号
+    if (currentInput.value === '-') {
+      currentInput.value = '0'
+    }
   } else {
     currentInput.value = '0'
   }
@@ -178,12 +264,13 @@ function percentage() {
   const num = parseFloat(currentInput.value)
   if (!isNaN(num)) {
     currentInput.value = formatResult(num / 100)
+    shouldResetInput.value = true
   }
 }
 
 // 正负号
 function toggleSign() {
-  if (currentInput.value === '0') return
+  if (currentInput.value === '0' || currentInput.value === '') return
   if (currentInput.value.startsWith('-')) {
     currentInput.value = currentInput.value.slice(1)
   } else {
@@ -194,32 +281,38 @@ function toggleSign() {
 // 科学运算
 function reciprocal() {
   const num = parseFloat(currentInput.value)
+  if (isNaN(num)) return
   if (num === 0) {
     currentInput.value = '未定义'
-  } else if (!isNaN(num)) {
+  } else {
     currentInput.value = formatResult(1 / num)
   }
+  shouldResetInput.value = true
 }
 
 function square() {
   const num = parseFloat(currentInput.value)
   if (!isNaN(num)) {
     currentInput.value = formatResult(num * num)
+    shouldResetInput.value = true
   }
 }
 
 function squareRoot() {
   const num = parseFloat(currentInput.value)
+  if (isNaN(num)) return
   if (num < 0) {
     currentInput.value = '无效输入'
-  } else if (!isNaN(num)) {
+  } else {
     currentInput.value = formatResult(Math.sqrt(num))
   }
+  shouldResetInput.value = true
 }
 
 // 内存操作
 function memoryStore() {
-  memory.value = parseFloat(currentInput.value) || 0
+  const num = parseFloat(currentInput.value)
+  memory.value = isNaN(num) ? 0 : num
   hasMemory.value = true
 }
 
@@ -231,12 +324,14 @@ function memoryRecall() {
 }
 
 function memoryAdd() {
-  memory.value += parseFloat(currentInput.value) || 0
+  const num = parseFloat(currentInput.value)
+  memory.value += isNaN(num) ? 0 : num
   hasMemory.value = true
 }
 
 function memorySubtract() {
-  memory.value -= parseFloat(currentInput.value) || 0
+  const num = parseFloat(currentInput.value)
+  memory.value -= isNaN(num) ? 0 : num
   hasMemory.value = true
 }
 
@@ -258,6 +353,10 @@ function clearHistory() {
   localStorage.removeItem(STORAGE_KEY)
 }
 
+function toggleHistory() {
+  showHistory.value = !showHistory.value
+}
+
 function updateExpression() {
   if (operator.value) {
     expression.value = `${previousInput.value} ${operator.value}`
@@ -265,6 +364,7 @@ function updateExpression() {
     expression.value = ''
   }
 }
+
 // 键盘事件处理
 function handleKeydown(e) {
   // 数字键
@@ -322,17 +422,17 @@ function handleKeydown(e) {
     return
   }
   
-  // Ctrl+H 切换历史面板
-  if (e.ctrlKey && e.key === 'h') {
-    e.preventDefault()
-    toggleHistory()
-    return
-  }
-  
   // Ctrl+M = MS 存储
   if (e.ctrlKey && e.key === 'm') {
     e.preventDefault()
     memoryStore()
+    return
+  }
+  
+  // Ctrl+H 切换历史面板
+  if (e.ctrlKey && e.key === 'h') {
+    e.preventDefault()
+    toggleHistory()
     return
   }
 }
