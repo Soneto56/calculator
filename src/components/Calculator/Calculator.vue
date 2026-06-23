@@ -348,17 +348,70 @@ onUnmounted(() => {
 
 <style scoped>
 .calculator {
-  width: 320px;
-  min-height: 500px;
-  background-color: #202020;
-  border-radius: 12px;
-  border: 1px solid #383838;
+  width: 340px;
+  min-height: 560px;
+  background-color: #1f1f1f;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   position: relative;
+  /* Win11 窗口阴影 */
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 8px 24px rgba(0, 0, 0, 0.2),
+    0 16px 48px rgba(0, 0, 0, 0.15);
+  /* 模拟 Mica 材质背景 */
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
+/* 窗口顶部微妙的渐变高光 */
+.calculator::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent 100%
+  );
+  z-index: 10;
+  pointer-events: none;
+}
 
+/* 窗口底部微妙的边框高光 */
+.calculator::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 1px;
+  right: 1px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.03);
+  z-index: 10;
+  pointer-events: none;
+}
+
+@media (max-width: 400px) {
+  .calculator {
+    width: 100%;
+    min-height: 100vh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+  
+  .calculator::before,
+  .calculator::after {
+    display: none;
+  }
+}
 </style>
